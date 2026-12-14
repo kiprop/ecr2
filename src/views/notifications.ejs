@@ -4,6 +4,19 @@
     <div><h1>Notifications</h1><p class="sub">Returns, approvals, new submissions and upcoming deadlines that involve you.</p></div>
     <% if (items.some((n) => !n.read_at)) { %><form method="post" action="<%= bp %>/notifications/read-all"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="returnTo" value="/notifications"><button class="btn">Mark all as read</button></form><% } %>
   </div>
+  <form method="post" action="<%= bp %>/notifications/email" id="email" class="card pad" style="display:grid;grid-template-columns:minmax(220px,1fr) 3fr;gap:18px;align-items:start">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div><b>Email preferences</b><div class="muted small" style="margin-top:4px">Everything always shows here in the bell. Choose what also comes to <%= user.email %>. Invitations always come by email.</div></div>
+    <div class="stack-s" style="gap:8px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">
+        <% Object.entries(d.EMAIL_PREFS).forEach(([k, p]) => { %>
+          <label class="opt"><input type="radio" name="email_pref" value="<%= k %>" <%= (user.email_pref || 'all') === k ? 'checked' : '' %>><span><b style="display:block;font-size:14px"><%= p.label %></b><span class="muted small"><%= p.desc %></span></span></label>
+        <% }) %>
+      </div>
+      <% if (!digestOn) { %><div class="muted small">The Monday summary is currently off for everyone except people who choose <b>Weekly summary only</b>.</div><% } %>
+      <div><button class="btn" type="submit">Save email preference</button></div>
+    </div>
+  </form>
   <section class="card overflow">
     <% items.forEach((n) => { %>
       <a class="note <%= n.read_at ? '' : 'unread' %> k-<%= n.kind %>" href="<%= bp %>/notifications/<%= n.id %>" style="padding:14px 18px">

@@ -30,6 +30,13 @@
         <% countries.forEach((c) => { %><label class="pill"><input type="checkbox" name="countries" value="<%= c.code %>" <%= target.countries.includes(c.code) ? 'checked' : '' %>><%= c.name %></label><% }) %>
       </div>
     </section>
+    <section class="card pad stack-s" style="gap:8px">
+      <b>Email</b>
+      <span class="muted small">What ECR emails this person. They can change it themselves under Notifications.</span>
+      <% Object.entries(d.EMAIL_PREFS).forEach(([k, p]) => { %>
+        <label class="opt"><input type="radio" name="email_pref" value="<%= k %>" <%= (target.email_pref || 'all') === k ? 'checked' : '' %>><span><b style="display:block;font-size:14px"><%= p.label %></b><span class="muted small"><%= p.desc %></span></span></label>
+      <% }) %>
+    </section>
     <div class="row-flex span-all">
       <button class="btn btn-pri" type="submit"><%= isNew ? 'Send invitation' : 'Save changes' %></button>
       <a class="btn" href="<%= bp %>/admin/users">Cancel</a>

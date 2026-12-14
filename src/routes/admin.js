@@ -76,7 +76,8 @@ r.post('/users/:id', async (req, res) => {
     if (!name) { req.flash('Enter the person’s name.'); return res.redirect(back); }
     if (await db.one(`SELECT id FROM users WHERE email=$1`, [email])) { req.flash('That person already has an account. Edit it instead.'); return res.redirect('/admin/users'); }
     await db.tx(async (c) => {
-      const u = await c.one(`INSERT INTO users (email, name, title, role, status) VALUES ($1,$2,$3,$4,'invited') RETURNING id`, [email, name, (b.title || '').slice(0, 200) || null, role]);
+      const pref = Object.keys(D.EMAIL_PREFS).includes(b.email_pref) ? b.email_pref : 'all';
+      const u = await c.one(`INSERT INTO users (email, name, title, role, status, email_pref) VALUES ($1,$2,$3,$4,'invited',$5) RETURNING id`, [email, name, (b.title || '').slice(0, 200) || null, role, pref]);
       for (const cc of countries) await c.q(`INSERT INTO user_countries VALUES ($1,$2)`, [u.id, cc]);
       await D.audit(req.user.id, 'user.invited', `invited ${name} as ${D.ROLES[role].label} for ${names}`, null, null, c);
       await D.notifyInbox(c, [u.id], { kind: 'welcome', title: 'Welcome to ECR 2.0', body: `${req.user.name} gave you access as ${D.ROLES[role].label} for ${names}.`, link: '/' });
@@ -103,7 +104,8 @@ r.post('/users/:id', async (req, res) => {
   }
   if (target.id === req.user.id && role !== 'admin') { req.flash('You cannot remove your own administrator role.'); return res.redirect(back); }
   await db.tx(async (c) => {
-    await c.q(`UPDATE users SET role=$2, title=$3 WHERE id=$1`, [target.id, role, (b.title || '').slice(0, 200) || null]);
+    const pref = Object.keys(D.EMAIL_PREFS).includes(b.email_pref) ? b.email_pref : (target.email_pref || 'all');
+    await c.q(`UPDATE users SET role=$2, title=$3, email_pref=$4 WHERE id=$1`, [target.id, role, (b.title || '').slice(0, 200) || null, pref]);
     await c.q(`DELETE FROM user_countries WHERE user_id=$1`, [target.id]);
     for (const cc of countries) await c.q(`INSERT INTO user_countries VALUES ($1,$2)`, [target.id, cc]);
     await D.audit(req.user.id, 'user.changed', `set ${target.name} to ${D.ROLES[role].label} for ${names}`, null, null, c);

@@ -16,7 +16,10 @@ async function notify(user, kind, key, subject, html, obligationId) {
     const days = D.daysUntil(o.due_date);
     await D.notifyInbox(db, [user.id], { kind: days < 0 ? 'overdue' : 'deadline', title: days < 0 ? `Overdue: ${o.title}` : `Due in ${days} days: ${o.title}`, body: `${o.name} · due ${D.fmtDate(o.due_date)}`, link: `/?item=${obligationId}`, code: o.country_code });
   }
-  const status = await graph.sendMail(user.email, subject, html);
+  // Respect the person's email choice; the bell above always gets reminders
+  const pref = user.email_pref || 'all';
+  const wanted = kind === 'digest' ? pref !== 'none' : pref === 'all';
+  const status = wanted ? await graph.sendMail(user.email, subject, html) : 'skipped';
   await db.q(`UPDATE notifications SET status=$2 WHERE id=$1`, [ins.id, status]);
 }
 
@@ -50,8 +53,9 @@ async function run() {
   }
 
   // 4. Monday digest
-  if (s.digest && now.getDay() === 1) {
-    const users = await db.q(`SELECT * FROM users WHERE status='active'`);
+  // Everyone who wants it when the digest is on; people who chose 'weekly summary only' get it regardless
+  if (now.getDay() === 1) {
+    const users = await db.q(`SELECT * FROM users WHERE status='active' AND (email_pref='digest' OR ($1 AND email_pref='all'))`, [!!s.digest]);
     for (const u of users) {
       const scope = await D.loadScope(u);
       let reviewCount = 0;

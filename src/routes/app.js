@@ -251,7 +251,7 @@ module.exports = function appRoutes(csrfCheck) {
   r.post('/items/:id/remind', async (req, res) => {
     const o = await loadItem(req, req.params.id);
     if (!D.canReview(req.user) || !['todo', 'returned'].includes(o.status)) throw httpError(403, 'Not allowed.');
-    const team = await db.q(`SELECT u.id, u.email, u.name FROM users u JOIN user_countries uc ON uc.user_id=u.id WHERE uc.country_code=$1 AND u.role IN ('director','focal') AND u.status='active'`, [o.country_code]);
+    const team = await db.q(`SELECT u.id, u.email, u.name, u.email_pref FROM users u JOIN user_countries uc ON uc.user_id=u.id WHERE uc.country_code=$1 AND u.role IN ('director','focal') AND u.status='active'`, [o.country_code]);
     if (!team.length) { req.flash('Nobody is assigned to this country yet. Give someone the country under Users & access first.'); return res.redirect(safeReturn(req.body.returnTo)); }
     const country = (await db.one(`SELECT name FROM countries WHERE code=$1`, [o.country_code])).name;
     const msg = String(req.body.note || '').trim().slice(0, 500);
@@ -259,7 +259,7 @@ module.exports = function appRoutes(csrfCheck) {
     const url = `${config.appBaseUrl}${config.basePath}/?item=${o.id}`;
     for (const u of team) {
       const m = mail.hqReminder({ name: u.name, by: req.user.name, item: o.title, country, area: D.AREAS[o.area], due: D.fmtDate(o.due_date), message: msg, href: url });
-      graph.sendMail(u.email, m.subject, m.html).catch(() => {});
+      if (u.email_pref !== 'none') graph.sendMail(u.email, m.subject, m.html).catch(() => {});
     }
     await D.audit(req.user.id, 'item.reminded', msg || `reminder sent to ${team.length} ${team.length === 1 ? 'person' : 'people'}`, o.country_code, o.id);
     req.flash(`Reminder sent to ${team.length} ${team.length === 1 ? 'person' : 'people'}.`);
@@ -529,7 +529,16 @@ module.exports = function appRoutes(csrfCheck) {
   // ------------------------------------------------------------ notifications (the bell)
   r.get('/notifications', async (req, res) => {
     const items = await db.q(`SELECT * FROM inbox WHERE user_id=$1 ORDER BY created_at DESC LIMIT 200`, [req.user.id]);
-    res.render('notifications', { title: 'Notifications', nav: '', items });
+    const s = await D.getSettings();
+    res.render('notifications', { title: 'Notifications', nav: '', items, digestOn: !!s.digest });
+  });
+  // Each person's choice of emails
+  r.post('/notifications/email', async (req, res) => {
+    const pref = Object.keys(D.EMAIL_PREFS).includes(req.body.email_pref) ? req.body.email_pref : 'all';
+    await db.q(`UPDATE users SET email_pref=$2 WHERE id=$1`, [req.user.id, pref]);
+    await D.audit(req.user.id, 'user.email_pref', `email preference: ${D.EMAIL_PREFS[pref].label}`);
+    req.flash(`Saved: ${D.EMAIL_PREFS[pref].label}.`);
+    res.redirect('/notifications');
   });
   r.get('/notifications/:id', async (req, res) => {
     const n = await db.one(`UPDATE inbox SET read_at=COALESCE(read_at, now()) WHERE id=$1 AND user_id=$2 RETURNING link`, [Number(req.params.id) || 0, req.user.id]);

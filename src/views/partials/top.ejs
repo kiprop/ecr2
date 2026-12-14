@@ -90,6 +90,7 @@
             <div style="padding:14px 16px;border-bottom:1px solid var(--line2)"><b style="display:block"><%= user.name %></b><span class="muted small"><%= user.email %></span><span class="muted small" style="display:block;margin-top:4px"><%= R.label %> · <%= scopeText %></span></div>
             <a class="menu-item" href="<%= bp %>/calendar">My deadlines calendar</a>
             <a class="menu-item" href="<%= bp %>/notifications">Notifications</a>
+            <a class="menu-item" href="<%= bp %>/notifications#email">Email preferences</a>
             <form method="post" action="<%= bp %>/auth/logout" style="border-top:1px solid var(--line2)"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="menu-item" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="<%= I.out %>"/></svg>Sign out</button></form>
           </div>
         </details>

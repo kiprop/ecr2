@@ -11,6 +11,12 @@ const ROLES = {
   viewer:   { label: 'Country viewer', desc: 'Default for new sign-ins. Read-only view of their own country, without powers of attorney or bank details.', all: false },
 };
 const canSeeRestricted = (u) => u.role !== 'viewer';
+// How each person wants ECR to email them. The bell always shows everything.
+const EMAIL_PREFS = {
+  all: { label: 'Every reminder by email', short: 'All emails', desc: 'An email for each upcoming or overdue deadline and each reminder from HQ, plus the Monday summary.' },
+  digest: { label: 'Weekly summary only', short: 'Weekly only', desc: 'One email on Mondays listing what needs you. Reminders from HQ still come by email; everything else stays in the bell.' },
+  none: { label: 'In ECR only', short: 'Bell only', desc: 'No reminder or summary emails. Check the bell in ECR for everything.' },
+};
 // Match a Microsoft office location (e.g. "Maseru, Lesotho") to a country code.
 const CITY = { LSO: ['maseru'], MWI: ['lilongwe', 'blantyre'], MOZ: ['maputo'], CMR: ['yaounde', 'douala'], COD: ['drc', 'congo', 'kinshasa'], CIV: ['ivory coast', 'cote d', 'abidjan'], SWZ: ['eswatini', 'swaziland', 'mbabane'], KEN: ['nairobi'], TZA: ['dar es salaam', 'dodoma'], UGA: ['kampala'], NGA: ['abuja', 'lagos'], ZWE: ['harare'] };
 function countryFromOffice(countries, ...texts) {
@@ -314,7 +320,7 @@ async function notifyInbox(c, userIds, n, actorId) {
 
 module.exports = {
   ROLES, canReview, isAdmin, isPreparer, loadScope, AREAS, RESTRICTED_AREAS, STATUS, PHASES, CLOSE_STAGES, CHANGES,
-  canSeeRestricted, countryFromOffice,
+  canSeeRestricted, countryFromOffice, EMAIL_PREFS,
   todayISO, addDays, addMonths, boardIssues, FREQ_MONTHS, daysUntil, fmtDate, fmtShort, monthName, fmtWhen, decorate, fieldsFor,
   audit, getSettings, DEFAULT_SETTINGS, syncCountry, syncAll, openPlan, openAnnualCycles, currentCycle, fyLabel,
   applyAccepted, startClose, countryTeam, reviewers, leadersFor, notifyInbox,

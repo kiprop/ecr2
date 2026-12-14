@@ -14,7 +14,7 @@
     <tbody>
       <% users.forEach((u) => { const st = { active: ['Active', 'c-green'], invited: ['Invited', 'c-blue'], inactive: ['Deactivated', 'c-muted'] }[u.status]; %>
         <tr>
-          <td><b style="font-weight:600"><%= u.name %></b><div class="muted small"><%= u.email %><%= u.title ? ' · ' + u.title : '' %><%= u.office_location ? ' · ' + u.office_location : '' %></div><% if (u.self_signup && u.role === 'viewer') { %><span class="chip c-orange" style="margin-top:4px">New, needs a role</span><% } %></td>
+          <td><b style="font-weight:600"><%= u.name %></b><div class="muted small"><%= u.email %><%= u.title ? ' · ' + u.title : '' %><%= u.office_location ? ' · ' + u.office_location : '' %></div><% if (u.self_signup && u.role === 'viewer') { %><span class="chip c-orange" style="margin-top:4px">New, needs a role</span><% } %><% if (u.email_pref && u.email_pref !== 'all') { %><span class="chip" style="margin-top:4px">Email: <%= d.EMAIL_PREFS[u.email_pref].short %></span><% } %></td>
           <td><%= d.ROLES[u.role].label %></td>
           <td class="small"><%= d.ROLES[u.role].all || (u.role === 'leader' && !u.country_names.length) ? 'All countries' : u.country_names.length ? u.country_names.join(', ') : 'None yet' %></td>
           <td class="muted small"><%= u.last_login_at ? d.fmtWhen(u.last_login_at) : 'Never' %></td>
