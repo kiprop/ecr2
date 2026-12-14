@@ -4,12 +4,9 @@ const db = require('../db');
 const D = require('../domain');
 const graph = require('../graph');
 const mail = require('../email');
-<<<<<<< ours
 const multer = require('multer');
 const reqimport = require('../reqimport');
 const xlsxUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
-=======
->>>>>>> theirs
 
 const r = express.Router();
 r.use((req, res, next) => {
